@@ -2,10 +2,11 @@ package com.universite.gestion.controller;
 
 import com.universite.gestion.model.Etudiant;
 import com.universite.gestion.repository.EtudiantRepository;
+import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/etudiants")
@@ -30,17 +31,17 @@ public class EtudiantController {
     }
 
     @PostMapping
-    public ResponseEntity<Etudiant> ajouter(@RequestBody Etudiant etudiant) {
+    public ResponseEntity<Etudiant> ajouter(@Valid @RequestBody Etudiant etudiant) {
         return ResponseEntity.status(HttpStatus.CREATED).body(repository.save(etudiant));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Etudiant> modifier(@PathVariable Long id, @RequestBody Etudiant details) {
+    public ResponseEntity<Etudiant> modifier(@PathVariable Long id, @Valid @RequestBody Etudiant details) {
         return repository.findById(id)
-                .map(existant -> {
-                    existant.setNom(details.getNom());
-                    existant.setEmail(details.getEmail());
-                    return ResponseEntity.ok(repository.save(existant));
+                .map(e -> {
+                    e.setNom(details.getNom());
+                    e.setEmail(details.getEmail());
+                    return ResponseEntity.ok(repository.save(e));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
