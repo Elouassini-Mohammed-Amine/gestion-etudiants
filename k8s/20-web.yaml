@@ -32,7 +32,7 @@ spec:
           command: ["sh", "-c", "until nc -z db 5432; do echo attente de la base; sleep 2; done"]
       containers:
         - name: web
-          image: ghcr.io/elouassini-mohammed-amine/gestion-etudiants:latest
+          image: ghcr.io/elouassini-mohammed-amine/gestion-etudiants:sha-5e119087e74066b740a6b130211abe863de29b27
           ports:
             - containerPort: 8080
           envFrom:
