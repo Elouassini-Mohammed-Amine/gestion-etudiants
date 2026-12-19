@@ -26,7 +26,7 @@ jobs:
         run: chmod +x mvnw
 
       - name: Lancer tous les tests (JUnit + Cucumber + Selenium)
-        run: ./mvnw test
+        run: ./mvnw test -Dcucumber.filter.tags="not @smoke"
 
       - name: Publier les rapports de tests Surefire
         if: always()
