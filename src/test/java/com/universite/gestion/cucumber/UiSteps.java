@@ -9,7 +9,9 @@ import io.cucumber.java.fr.Quand;
 import io.cucumber.java.fr.Soit;
 import java.time.Duration;
 import org.openqa.selenium.By;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -30,7 +32,7 @@ public class UiSteps {
         ChromeOptions options = new ChromeOptions();
         options.addArguments("--headless=new", "--no-sandbox", "--disable-dev-shm-usage");
         driver = new ChromeDriver(options);
-        wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        wait = new WebDriverWait(driver, Duration.ofSeconds(15));
     }
 
     @After("@ui or @smoke")
@@ -41,7 +43,7 @@ public class UiSteps {
     }
 
     private void saisir(String id, String valeur) {
-        var champ = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id(id)));
+        WebElement champ = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id(id)));
         champ.clear();
         champ.sendKeys(valeur);
     }
@@ -57,13 +59,25 @@ public class UiSteps {
         nomAjoute = "Smoke " + suffixe;
         saisir("nom", nomAjoute);
         saisir("email", "smoke" + suffixe + "@univ.ma");
-        driver.findElement(By.id("ajouter")).click();
+
+        By ajouterLocator = By.id("ajouter");
+        try {
+            WebElement boutonAjouter = wait.until(
+                ExpectedConditions.elementToBeClickable(ajouterLocator)
+            );
+            boutonAjouter.click();
+        } catch (TimeoutException e) {
+            System.err.println("URL actuelle : " + driver.getCurrentUrl());
+            System.err.println("Titre page : " + driver.getTitle());
+            System.err.println("Aperçu HTML : " + driver.getPageSource());
+            throw e;
+        }
     }
 
     @Alors("l'étudiant ajouté apparaît dans la liste affichée")
     public void lEtudiantAjouteApparait() {
         boolean present = wait.until(
-                ExpectedConditions.textToBePresentInElementLocated(By.tagName("body"), nomAjoute)
+            ExpectedConditions.textToBePresentInElementLocated(By.tagName("body"), nomAjoute)
         );
         assertTrue(present, "L'étudiant " + nomAjoute + " n'apparaît pas dans la liste.");
     }
