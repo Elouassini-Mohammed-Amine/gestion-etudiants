@@ -60,7 +60,7 @@ public class UiSteps {
         saisir("nom", nomAjoute);
         saisir("email", "smoke" + suffixe + "@univ.ma");
 
-        By ajouterLocator = By.id("ajouter");
+        By ajouterLocator = By.cssSelector("button[type='submit']");
         try {
             WebElement boutonAjouter = wait.until(
                 ExpectedConditions.elementToBeClickable(ajouterLocator)
