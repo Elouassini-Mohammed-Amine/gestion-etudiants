@@ -76,7 +76,7 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-deploy-k8s:
+  deploy-k8s:
     name: Déploiement Kubernetes (Minikube éphémère)
     needs: image
     runs-on: ubuntu-latest
